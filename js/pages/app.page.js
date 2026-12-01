@@ -7,7 +7,7 @@ import {
   actualizarVehiculoParcial,
   eliminarVehiculo,
 } from "../services/vehiculos.service.js";
-import { requiereSesion, cerrarSesion } from "../sesion.js";
+import { obtenerToken, borrarToken, cerrarSesion } from "../sesion.js";
 
 const ANCHO_MAXIMO_IMG = 800;
 const CALIDAD_JPEG = 0.7;
@@ -51,10 +51,10 @@ function formatearPrecio(valor) {
 }
 
 document.addEventListener("DOMContentLoaded", async () => {
-  if (!requiereSesion()) return;
-
+  const userPill = document.getElementById("userPill");
   const userNameEl = document.getElementById("userName");
   const userRoleEl = document.getElementById("userRole");
+  const btnLoginLink = document.getElementById("btnLoginLink");
   const btnLogout = document.getElementById("btnLogout");
   const btnOpenCreate = document.getElementById("btnOpenCreate");
 
@@ -171,20 +171,39 @@ document.addEventListener("DOMContentLoaded", async () => {
     });
   }
 
+  function actualizarNavbarSesion() {
+    const hayUsuario = Boolean(usuarioActual);
+    const esAdmin = usuarioActual?.rol === "admin";
+
+    userPill.classList.toggle("hidden", !hayUsuario);
+    btnLogout.classList.toggle("hidden", !hayUsuario);
+    btnLoginLink.classList.toggle("hidden", hayUsuario);
+    btnOpenCreate.classList.toggle("hidden", !esAdmin);
+
+    if (hayUsuario) {
+      userNameEl.textContent = usuarioActual.nombre || usuarioActual.email;
+      userRoleEl.textContent = usuarioActual.rol;
+      userRoleEl.classList.toggle("admin", esAdmin);
+    }
+  }
+
   async function cargarPerfilActual() {
+    if (!obtenerToken()) {
+      usuarioActual = null;
+      actualizarNavbarSesion();
+      return;
+    }
+
     try {
       const { usuario } = await obtenerPerfil();
       usuarioActual = usuario;
-      userNameEl.textContent = usuario.nombre || usuario.email;
-      userRoleEl.textContent = usuario.rol;
-      userRoleEl.classList.toggle("admin", usuario.rol === "admin");
     } catch (error) {
       if (error.status === 401) {
-        cerrarSesion();
-      } else {
-        mostrarAlerta("No se pudo verificar la sesión con la API.");
+        borrarToken();
       }
+      usuarioActual = null;
     }
+    actualizarNavbarSesion();
   }
 
   function crearLineaInfo(etiqueta, valor) {
@@ -248,24 +267,25 @@ document.addEventListener("DOMContentLoaded", async () => {
     btnVer.className = "btn btn-secondary btn-view";
     btnVer.textContent = "Ver Detalles";
 
-    const btnEditar = document.createElement("button");
-    btnEditar.type = "button";
-    btnEditar.className = "btn btn-warning btn-edit";
-    btnEditar.textContent = "Editar";
-
-    const btnPatch = document.createElement("button");
-    btnPatch.type = "button";
-    btnPatch.className = "btn btn-info btn-patch";
-    btnPatch.textContent = "Ajustar";
-
-    actions.append(btnVer, btnEditar, btnPatch);
+    actions.appendChild(btnVer);
 
     if (usuarioActual?.rol === "admin") {
+      const btnEditar = document.createElement("button");
+      btnEditar.type = "button";
+      btnEditar.className = "btn btn-warning btn-edit";
+      btnEditar.textContent = "Editar";
+
+      const btnPatch = document.createElement("button");
+      btnPatch.type = "button";
+      btnPatch.className = "btn btn-info btn-patch";
+      btnPatch.textContent = "Ajustar";
+
       const btnEliminar = document.createElement("button");
       btnEliminar.type = "button";
       btnEliminar.className = "btn btn-danger btn-delete";
       btnEliminar.textContent = "Eliminar";
-      actions.appendChild(btnEliminar);
+
+      actions.append(btnEditar, btnPatch, btnEliminar);
     }
 
     body.append(

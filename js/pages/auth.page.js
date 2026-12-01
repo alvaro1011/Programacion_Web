@@ -2,11 +2,11 @@ import { login, registrar, obtenerPerfil } from "../services/auth.service.js";
 import { guardarToken, obtenerToken, borrarToken } from "../sesion.js";
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // Si ya hay un token válido en localStorage, verificarlo contra la API y entrar al CRUD
+  // Si ya hay un token válido en localStorage, verificarlo contra la API y volver al catálogo
   if (obtenerToken()) {
     try {
       await obtenerPerfil();
-      window.location.href = "app.html";
+      window.location.href = "index.html";
       return;
     } catch {
       borrarToken();
@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         loginFields.password.input.value
       );
       guardarToken(data.token);
-      window.location.href = "app.html";
+      window.location.href = "index.html";
     } catch (error) {
       if (error.errores && Object.keys(error.errores).length > 0) {
         mostrarErroresPorCampo(loginFields, error.errores);

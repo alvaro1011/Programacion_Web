@@ -1,5 +1,5 @@
 import { API_URL } from "../config.js";
-import { obtenerToken, cerrarSesion } from "../sesion.js";
+import { obtenerToken, borrarToken } from "../sesion.js";
 
 async function request(endpoint, options = {}) {
   const token = obtenerToken();
@@ -15,7 +15,8 @@ async function request(endpoint, options = {}) {
   });
 
   if (response.status === 401) {
-    cerrarSesion();
+    borrarToken();
+    window.location.href = "login.html";
     throw new Error("Tu sesión ha expirado. Inicia sesión nuevamente.");
   }
 

@@ -6,17 +6,17 @@ Aplicación web de **AutoMarket** construida con **HTML**, **CSS** y **JavaScrip
 
 ```text
 Programacion_Web/
-├── index.html                  # Inicio de sesión y registro
-├── app.html                    # Catálogo y CRUD completo (6 endpoints)
+├── index.html                  # Catálogo público y panel CRUD para administrador (6 endpoints)
+├── login.html                  # Inicio de sesión y registro
 ├── assets/                     # Imágenes locales de vehículos
 ├── css/
-│   └── styles.css              # Estilos de autenticación, catálogo y modales
+│   └── styles.css              # Estilos de catálogo, modales CRUD y autenticación
 ├── js/
 │   ├── config.js               # URL base de la API (http://localhost:3000/api)
 │   ├── sesion.js               # Guarda, obtiene y borra el token JWT en localStorage
 │   ├── pages/
-│   │   ├── auth.page.js        # DOM, eventos y errores por campo de index.html
-│   │   └── app.page.js         # DOM, eventos, compresión de imagen y CRUD en app.html
+│   │   ├── app.page.js         # DOM, eventos, compresión de imagen y CRUD en index.html
+│   │   └── auth.page.js        # DOM, eventos y errores por campo de login.html
 │   └── services/
 │       ├── auth.service.js     # Peticiones fetch para registro, login y perfil
 │       └── vehiculos.service.js# Peticiones fetch para los 6 endpoints CRUD
@@ -35,15 +35,9 @@ Programacion_Web/
      ```
 3. Abre `http://localhost:5500` en tu navegador.
 
-## Funcionalidades implementadas
+## Funcionalidades y control por roles
 
-- **Autenticación (`index.html`):** registro e inicio de sesión contra `/api/registro` y `/api/login`, mostrando los errores devueltos por la API debajo de cada campo (`nombre`, `email`, `password`).
-- **Token JWT en `localStorage` (`js/sesion.js`):** únicamente se almacena el token; los datos del catálogo y el rol del usuario se consultan siempre desde la API con `fetch` y se envían con `Authorization: Bearer <token>`.
-- **CRUD completo de vehículos (`app.html`):**
-  - `GET /api/vehiculos`: listado con búsqueda por texto y filtros por tipo y estado.
-  - `GET /api/vehiculos/:id`: modal con el detalle completo del vehículo (incluyendo opciones 1–5 y foto).
-  - `POST /api/vehiculos`: publicación de vehículo nuevo con carga y compresión automática de imagen y selección de opciones 1–5.
-  - `PUT /api/vehiculos/:id`: edición completa del vehículo.
-  - `PATCH /api/vehiculos/:id`: ajuste rápido de precio y estado.
-  - `DELETE /api/vehiculos/:id`: eliminación con confirmación (solo disponible para usuarios con rol `admin` verificado en la base de datos).
-- **Errores por campo en el DOM:** cada error devuelto por la API (`errores`) se muestra debajo de su respectivo campo en los formularios de login, registro, creación/edición y ajuste rápido.
+- **Catálogo público (`index.html`):** cualquier visitante o usuario puede consultar vehículos (`GET /api/vehiculos`), filtrar por texto/categoría/estado y abrir el detalle (`GET /api/vehiculos/:id`).
+- **Autenticación (`login.html`):** accesible desde el botón **Iniciar sesión**. Permite registrarse (`POST /api/registro`) e iniciar sesión (`POST /api/login`), mostrando errores por campo debajo de cada input.
+- **Token JWT en `localStorage` (`js/sesion.js`):** únicamente se almacena el token; el rol del usuario se consulta desde `GET /api/perfil` (verificado en MySQL) y el token se envía en `Authorization: Bearer <token>`.
+- **CRUD protegido solo para `admin`:** si inicias sesión con rol `usuario`, únicamente puedes consultar el catálogo; si inicias sesión como `admin`, se habilitan **+ Publicar Vehículo** (`POST`), **Editar** (`PUT`), **Ajustar** (`PATCH`) y **Eliminar** (`DELETE`).
