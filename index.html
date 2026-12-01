@@ -3,58 +3,81 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AutoMarket - Catálogo Principal</title>
+    <title>AutoMarket - Iniciar Sesión y Registro</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-
     <header class="navbar">
         <div class="navbar-container">
-            <h1 class="logo">AutoMarket</h1>
-            <a href="publicar.html" class="btn btn-primary">Publicar Vehículo</a>
+            <a href="index.html" class="logo">AutoMarket</a>
         </div>
     </header>
 
-    <main class="container">
-        <section class="filters-bar">
-            <div class="search-box">
-                <input type="text" id="searchInput" placeholder="Buscar por nombre o tipo..." aria-label="Buscar vehículo">
+    <main class="auth-wrapper">
+        <section class="auth-card">
+            <div class="auth-brand">
+                <h1>AutoMarket</h1>
+                <p>Inicia sesión o regístrate para gestionar el catálogo de vehículos</p>
             </div>
-            <select id="categoryFilter" aria-label="Filtrar por tipo">
-                <option value="">Todos los tipos</option>
-            </select>
-            <select id="statusFilter" aria-label="Filtrar por estado">
-                <option value="">Todos los estados</option>
-            </select>
-        </section>
 
-        <section class="catalog-header">
-            <h2>Catálogo de Vehículos Disponibles</h2>
-        </section>
+            <div class="auth-tabs">
+                <button type="button" id="tabLogin" class="auth-tab active">Iniciar sesión</button>
+                <button type="button" id="tabRegister" class="auth-tab">Registrarse</button>
+            </div>
 
-        <section id="vehicleCatalog" class="catalog-grid"></section>
+            <div id="authAlert" class="alert hidden" role="alert"></div>
+
+            <!-- Formulario de Inicio de Sesión -->
+            <form id="loginForm" novalidate>
+                <div class="form-group">
+                    <label for="loginEmail">Correo electrónico:</label>
+                    <input type="email" id="loginEmail" autocomplete="email" placeholder="usuario@automarket.com">
+                    <span id="loginEmailError" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Contraseña:</label>
+                    <input type="password" id="loginPassword" autocomplete="current-password" placeholder="••••••••">
+                    <span id="loginPasswordError" class="error-message"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+            </form>
+
+            <!-- Formulario de Registro -->
+            <form id="registerForm" class="hidden" novalidate>
+                <div class="form-group">
+                    <label for="regNombre">Nombre completo:</label>
+                    <input type="text" id="regNombre" autocomplete="name" placeholder="Ej: Alvaro Guerrero">
+                    <span id="regNombreError" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Correo electrónico:</label>
+                    <input type="email" id="regEmail" autocomplete="email" placeholder="tu@correo.com">
+                    <span id="regEmailError" class="error-message"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Contraseña (mínimo 6 caracteres):</label>
+                    <input type="password" id="regPassword" autocomplete="new-password" placeholder="••••••••">
+                    <span id="regPasswordError" class="error-message"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+            </form>
+
+            <div class="demo-hint">
+                <strong>Cuentas de prueba (database.sql):</strong><br>
+                Admin: <code>admin@automarket.com</code> / <code>admin123</code><br>
+                Usuario: <code>usuario@automarket.com</code> / <code>usuario123</code>
+            </div>
+        </section>
     </main>
 
-    <div id="deleteModal" class="modal hidden">
-        <div class="modal-content">
-            <h3>¿Está seguro de que desea eliminar este vehículo?</h3>
-            <p id="deleteTargetText">Nombre del vehículo</p>
-            <div class="modal-actions">
-                <button id="btnCancelDelete" class="btn btn-secondary">Cancelar</button>
-                <button id="btnConfirmDelete" class="btn btn-danger">Sí, Eliminar</button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Orden: utilidades -> modelo -> vista -> controlador -->
-    <script src="js/utils/formato.js"></script>
-    <script src="js/utils/dom.js"></script>
-    <script src="js/models/almacenamientoLocal.js"></script>
-    <script src="js/models/vehiculoModelo.js"></script>
-    <script src="js/views/catalogoVista.js"></script>
-    <script src="js/controllers/catalogoControlador.js"></script>
+    <script type="module" src="js/pages/auth.page.js"></script>
 </body>
 </html>
